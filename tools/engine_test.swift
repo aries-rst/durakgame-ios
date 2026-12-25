@@ -23,3 +23,4 @@ for (n, v) in [(2, Variant.podkidnoy), (2, .perevodnoy), (4, .podkidnoy), (6, .p
     for g in 0..<games { if play(n, v, g % n, 2, 0) == g % n { a += 1 }; if play(n, v, g % n, 3, 2) == g % n { b += 1 } }
     print(n, v, "hard against easy is the fool", a, "master against hard", b, "of", games, "equal", games / n)
 }
+// Run by the workflow "Engine test".

@@ -25,3 +25,4 @@ def run(tag, t, names):
 run("phone", pick("Pro Max"), ["podkidnoy_en_felt", "podkidnoy_ru_felt", "perevodnoy_en_suzani", "perevodnoy_ru_suzani", "home_en", "home_ru", "home_uk_samarkand", "six_en_samarkand", "six_ru_samarkand", "duel_en_wood", "duel_ru_wood", "perevodnoy_ar_samarkand", "stats_ru", "settings_uk", "rules_en", "premium_ja", "lobby_en", "lobby_ru", "switch_id"])
 run("ipad", pick("iPad Pro 13", "iPad Pro (12.9"), ["podkidnoy_en_felt", "podkidnoy_ru_felt", "perevodnoy_en_suzani", "perevodnoy_ru_suzani", "home_en", "home_ru", "six_en_samarkand", "six_ru_samarkand"])
 run("small", pick("iPhone SE"), ["home_de", "six_ru", "podkidnoy_uz"])
+# pictures
