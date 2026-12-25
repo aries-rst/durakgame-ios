@@ -56,7 +56,7 @@ def fill():
         if loc in il: call("PATCH", f"/v1/appInfoLocalizations/{il[loc]}", res("appInfoLocalizations", il[loc], at))
         else: call("POST", "/v1/appInfoLocalizations", res("appInfoLocalizations", None, dict(at, locale=loc), {"appInfo": ref("appInfos", info)}))
         vl = {l["attributes"]["locale"]: l["id"] for l in call("GET", f"/v1/appStoreVersions/{v}/appStoreVersionLocalizations")["data"]}
-        at = {"description": t["desc"], "keywords": t["kw"], "promotionalText": t["promo"], "whatsNew": t["new"], "supportUrl": SITE, "marketingUrl": SITE}
+        at = {"description": t["desc"], "keywords": t["kw"], "promotionalText": t["promo"], "supportUrl": SITE, "marketingUrl": SITE}
         if loc in vl: call("PATCH", f"/v1/appStoreVersionLocalizations/{vl[loc]}", res("appStoreVersionLocalizations", vl[loc], at))
         else: vl[loc] = call("POST", "/v1/appStoreVersionLocalizations", res("appStoreVersionLocalizations", None, dict(at, locale=loc), {"appStoreVersion": ref("appStoreVersions", v)})).get("data", {}).get("id")
         for kind, folder in (("APP_IPHONE_67", "phone"), ("APP_IPAD_PRO_3GEN_129", "ipad")):
