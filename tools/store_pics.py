@@ -18,6 +18,8 @@ for dev, W, H, fs, ty, top in (("phone", 1320, 2868, 124, 270, 500), ("ipad", 20
             ss = [Image.open(f"{D}/{dev}_{x.format(l)}.png").convert("RGB") for x in p["shots"]]
             c = p.get("cut_" + dev) or p.get("cut")
             if c: ss = [s.crop((0, round(c[0] * s.height), s.width, round(c[1] * s.height))) for s in ss]
+            x = p.get("cutx_" + dev)
+            if x: ss = [s.crop((round(x[0] * s.width), 0, round(x[1] * s.width), s.height)) for s in ss]
             im = Image.new("RGB", (W, H), p["bg"]); d = ImageDraw.Draw(im); t = p[l]; z = fs; f = ImageFont.truetype(F, z)
             while max(d.textlength(x, font=f) for x in t.split("\n")) > W - 90: z -= 4; f = ImageFont.truetype(F, z)
             d.multiline_text((W / 2, ty), t, font=f, fill=p.get("fg", "white"), anchor="mm", align="center", spacing=20)
