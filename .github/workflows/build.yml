@@ -1,49 +1,61 @@
 name: iOS Build
+# A push builds the app for the simulator and takes pictures (branch "shots"). The signed build goes to TestFlight
+# only by hand: Actions -> iOS Build -> Run workflow. Nothing here submits anything to App Review.
 
 on:
   push:
     branches: [ main ]
-  pull_request:
-    branches: [ main ]
+    paths: [ 'DurakGame/**', project.yml, 'tools/shots*', .github/workflows/build.yml ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: "Mac machine: macos-26, macos-26-intel, macos-15-intel"
+        default: macos-26
+
+permissions:
+  contents: write
 
 jobs:
   build:
-    runs-on: macos-26
+    if: github.event_name == 'push'
+    # GitHub is often out of Mac machines: ask for several kinds
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.runner }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
+      - uses: actions/checkout@v4
       - name: Select latest available Xcode
         run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          LATEST=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)
           sudo xcode-select -s "$LATEST/Contents/Developer"
           xcodebuild -version
-
-      - name: Install XcodeGen
-        run: brew install xcodegen
-
-      - name: Generate Xcode project
-        run: xcodegen generate
-
-      - name: Resolve Swift Package dependencies
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - name: Build (unsigned, simulator)
         run: |
-          xcodebuild -resolvePackageDependencies \
-            -project DurakGame.xcodeproj \
-            -scheme DurakGame
-
-      - name: Build (unsigned, simulator) — scaffold validation
+          mkdir -p "$RUNNER_TEMP/shots"
+          xcodebuild build -project DurakGame.xcodeproj -scheme DurakGame -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/dd" CODE_SIGNING_ALLOWED=NO > "$RUNNER_TEMP/build.log" 2>&1 || true
+          grep -E "error:|BUILD (SUCCEEDED|FAILED)" "$RUNNER_TEMP/build.log" | sort -u | head -60 | tee "$RUNNER_TEMP/shots/build.txt"
+      - name: Screenshots
+        timeout-minutes: 50
         run: |
-          xcodebuild build \
-            -project DurakGame.xcodeproj \
-            -scheme DurakGame \
-            -destination 'generic/platform=iOS Simulator' \
-            CODE_SIGNING_ALLOWED=NO
+          grep -q "BUILD SUCCEEDED" "$RUNNER_TEMP/shots/build.txt" || exit 0
+          APP=$(ls -d "$RUNNER_TEMP"/dd/Build/Products/Debug-iphonesimulator/*.app | head -n 1)
+          python3 tools/shots.py "$APP" "$RUNNER_TEMP/shots" || true
+      - name: Put the pictures into the branch "shots"
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/shots"; git init -q -b s; git config user.name ci; git config user.email ci@users.noreply.github.com; git add -A; git commit -qm "$GITHUB_SHA"
+          git push -fq "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" s:shots-${{ matrix.runner }}
+          grep -q "BUILD SUCCEEDED" build.txt
 
   ipa:
     name: Build & export signed IPA
-    runs-on: macos-26
-    needs: build
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ${{ inputs.runner || 'macos-26' }}
     env:
       TEAM_ID: UWM7LPNBH6
       BUNDLE_ID: com.aries-rst.durakgame.app
@@ -57,7 +69,7 @@ jobs:
 
       - name: Select latest available Xcode
         run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app | sort -V | tail -n 1)
+          LATEST=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)
           sudo xcode-select -s "$LATEST/Contents/Developer"
           xcodebuild -version
 

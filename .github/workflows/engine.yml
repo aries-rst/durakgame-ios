@@ -1,0 +1,14 @@
+name: Engine test
+# The rules and the bot without the screens, on a Linux machine
+on:
+  push:
+    branches: [ main ]
+    paths: [ 'DurakGame/Engine.swift', 'DurakGame/Master*.swift', 'tools/engine_test.swift', .github/workflows/engine.yml ]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir /tmp/t; cp DurakGame/Engine.swift DurakGame/Master*.swift /tmp/t; cp tools/engine_test.swift /tmp/t/main.swift
+          cd /tmp/t; swiftc -O *.swift -o t && ./t

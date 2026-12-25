@@ -3,6 +3,7 @@ import SwiftUI
 import UIKit
 import GoogleMobileAds
 import AppTrackingTransparency
+import UserMessagingPlatform
 
 // Google AdMob for the free tier: a banner, an interstitial between finished
 // games (every 2nd game, at most once a minute), and a rewarded ad that
@@ -20,6 +21,7 @@ enum AdUnitIds {
 final class AdsState: ObservableObject {
     static let shared = AdsState()
     @Published var ready = false
+    @Published var privacyOptions = false
 }
 
 @MainActor
@@ -36,16 +38,31 @@ enum Ads {
     private static var gamesSinceAd = 0
     private static var lastFullScreenAd = Date.distantPast
 
-    /// Call from the root view's `.onAppear`. Asks for App Tracking
-    /// Transparency once the UI is on screen, then starts the SDK.
+    /// Call from the root view's `.onAppear`. First the consent form (UMP,
+    /// shown by Google only where the law requires it: EEA, UK, Switzerland),
+    /// then Apple's tracking question, then the SDK.
     static func start() {
-        guard !startRequested, !isPremium else { return }
+        guard !startRequested, !isPremium, !Shots.active else { return }
         startRequested = true
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            ATTrackingManager.requestTrackingAuthorization { _ in
-                DispatchQueue.main.async { startSDK() }
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 1_000_000_000)
+            do {
+                try await ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters())
+                if let vc = topViewController() { try await ConsentForm.loadAndPresentIfRequired(from: vc) }
+            } catch {}
+            if ATTrackingManager.trackingAuthorizationStatus == .notDetermined {
+                _ = await ATTrackingManager.requestTrackingAuthorization()
             }
+            AdsState.shared.privacyOptions = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+            guard ConsentInformation.shared.canRequestAds else { startRequested = false; return }
+            startSDK()
         }
+    }
+
+    /// Lets a player change the decision about personalised ads later.
+    static func showPrivacyOptions() {
+        guard let vc = topViewController() else { return }
+        Task { @MainActor in try? await ConsentForm.presentPrivacyOptionsForm(from: vc) }
     }
 
     private static func startSDK() {
