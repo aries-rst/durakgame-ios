@@ -11,4 +11,4 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir /tmp/t; cp DurakGame/Engine.swift DurakGame/Master*.swift /tmp/t; cp tools/engine_test.swift /tmp/t/main.swift
-          cd /tmp/t; swiftc -O *.swift -o t; ./t || { swiftc *.swift -o d && ./d; }
+          cd /tmp/t; swiftc -O *.swift -o t && ./t
