@@ -1,0 +1,66 @@
+[
+{
+"shots": [
+"podkidnoy_{}_felt"
+],
+"dev": [
+"phone",
+"ipad"
+],
+"bg": "#7A1F2B",
+"en": "Durak: beat the cards\nor take them",
+"ru": "Бей карты\nили забирай"
+},
+{
+"shots": [
+"home_{}"
+],
+"dev": [
+"phone",
+"ipad"
+],
+"bg": "#8A5A14",
+"en": "Four bot levels,\nup to Master",
+"ru": "Четыре уровня бота\nдо «Мастера»"
+},
+{
+"shots": [
+"perevodnoy_{}_suzani"
+],
+"dev": [
+"phone",
+"ipad"
+],
+"bg": "#1F3F7A",
+"en": "Transfer Durak:\npass the attack on",
+"ru": "Переводной:\nотдай атаку дальше"
+},
+{
+"shots": [
+"six_{}_samarkand"
+],
+"dev": [
+"phone",
+"ipad"
+],
+"bg": "#5B2E12",
+"en": "2 to 6 players\nat the table",
+"ru": "От 2 до 6 игроков\nза столом"
+},
+{
+"shots": [
+"duel_{}_wood"
+],
+"bg": "#1B5E63",
+"en": "One on one",
+"ru": "Один на один"
+},
+{
+"shots": [
+"lobby_{}"
+],
+"bg": "#3D2A5E",
+"en": "Play nearby\nwithout internet",
+"ru": "Игра рядом\nбез интернета"
+}
+]

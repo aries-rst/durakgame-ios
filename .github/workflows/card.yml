@@ -1,0 +1,20 @@
+name: Store card
+# reads or fills the record of the next version in App Store Connect; does NOT submit anything for review
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "look (only reads) or fill"
+        default: look
+jobs:
+  card:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install "pyjwt[crypto]" requests
+      - run: python tools/asc_card.py
+        env:
+          MODE: ${{ inputs.mode }}
+          ASC_KEY_ID: 3N7MNRNQAB
+          ASC_ISSUER_ID: 2efa1fdb-7232-421a-98ed-f4e2a5c3df5b
+          ASC_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
