@@ -155,7 +155,7 @@ final class Deal {
 
     func botAct(_ level: Int, seconds: Double = 0.6) -> Act? {
         guard let w = pending, w.kind != .resolve else { return nil }
-        if level >= 3 { return Master().choose(self, w.p, seconds) }
+        if level >= 3 { var m = Master(); return m.choose(self, w.p, seconds) }
         switch w.kind {
         case .lead: return .card(botLead(w.p, level))
         case .defend: return botDefend(level)
