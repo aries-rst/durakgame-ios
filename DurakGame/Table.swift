@@ -93,6 +93,7 @@ struct CardFace: View {
     let card: Card
     let w: CGFloat
     var glow: Color? = nil
+    @ObservedObject private var lang = AppLang.shared   // the letters on the cards follow the language
     /// Where the suit signs stand on the number cards (parts of the width and the height).
     private static let spots: [Int: [(CGFloat, CGFloat)]] = [
         6: [(0.33, 0.24), (0.67, 0.24), (0.33, 0.5), (0.67, 0.5), (0.33, 0.76), (0.67, 0.76)],

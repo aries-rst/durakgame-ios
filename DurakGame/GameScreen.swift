@@ -57,7 +57,7 @@ struct GameScreen: View {
         var actions: CGFloat { line - 36 * s }
         var status: CGFloat { actions - 38 * s }
         var mid: CGFloat { (seatsH + status - 16) / 2 + 4 }
-        var deck: CGPoint { CGPoint(x: cw * 0.72, y: mid) }
+        var deck: CGPoint { CGPoint(x: cw * 0.6, y: mid + cw * 0.1) }
         var discard: CGPoint { CGPoint(x: size.width - cw * 0.66, y: mid) }
         func seat(_ p: Int) -> CGPoint {
             if p == v.me { return CGPoint(x: size.width / 2, y: size.height + cw) }
@@ -135,7 +135,7 @@ struct GameScreen: View {
     private func seat(_ v: Seen, _ p: Int, _ s: CGFloat) -> some View {
         let turn = v.turn == p && !v.over, role = v.over || v.out[p] ? "" : p == v.attacker ? "⚔️" : p == v.defender ? "🛡️" : ""
         return VStack(spacing: 2 * s) {
-            Text(GameScreen.faces[p % 6]).font(.system(size: 24 * s))
+            Text(GameScreen.faces[p % 6]).font(.system(size: 24 * s)).overlay(alignment: .trailing) { Text(role).font(.system(size: 14 * s)).fixedSize().offset(x: 19 * s) }
             Text(game.seatName(p)).font(.system(size: 11 * s, weight: .bold)).foregroundStyle(theme.ui.text).lineLimit(1).minimumScaleFactor(0.7)
             fan(v.counts[p], s)
             HStack(spacing: 4) {
@@ -148,7 +148,6 @@ struct GameScreen: View {
         .frame(maxWidth: .infinity)
         .background(RoundedRectangle(cornerRadius: 12).fill(Color(0xFFD76A).opacity(turn ? 0.2 : 0)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Color(0xFFD76A).opacity(turn ? 0.7 : 0), lineWidth: 2)))
         .opacity(v.out[p] ? 0.45 : 1)
-        .overlay(alignment: .topTrailing) { Text(role).font(.system(size: 14 * s)).padding(2) }
         .overlay { if let b = game.bubbles[p] { speech(b, s) } }
     }
     private func speech(_ t: String, _ s: CGFloat) -> some View {
@@ -173,8 +172,8 @@ struct GameScreen: View {
     @ViewBuilder private func deckPile(_ v: Seen, _ cw: CGFloat) -> some View {
         if v.deck > 0 {
             ZStack {
-                CardFace(card: v.trumpCard, w: cw).rotationEffect(.degrees(90)).offset(x: cw * 0.12)
-                if v.deck > 1 { CardBack(w: cw).offset(x: -cw * 0.16) }
+                CardFace(card: v.trumpCard, w: cw).offset(y: v.deck > 1 ? -cw * 0.42 : 0)   // its corner looks out from behind the deck
+                if v.deck > 1 { CardBack(w: cw) }
                 Text("\(v.deck)").font(.system(size: cw * 0.24, weight: .bold)).foregroundStyle(.white).padding(.horizontal, 7).background(Capsule().fill(.black.opacity(0.6))).offset(y: cw * 0.92)
             }
         } else { trumpSign(v, cw) }

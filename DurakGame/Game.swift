@@ -325,11 +325,12 @@ final class Game: ObservableObject {
     /// A game in progress for the pictures: the player defends or attacks with several cards on the table.
     func demo() {
         started = true; number = 1
-        for _ in 0..<400 {
+        for _ in 0..<3000 {
             let d = Deal(n: options.players, variant: options.variant, throwAll: true)
             for _ in 0..<60 {
-                guard let w = d.pending, d.bout < 4 else { break }
-                if w.p == 0 && d.table.count >= (options.players > 4 ? 2 : 3) && d.bout > 0 && d.table.contains(where: { $0.d != nil }) && d.hands[0].count >= 6 && w.kind == .defend {
+                guard let w = d.pending, d.bout < 6 else { break }
+                let can = d.hands[0].filter { c in d.table.indices.contains { d.legal(0, .beat(c, $0)) } }.count
+                if w.p == 0 && w.kind == .defend && d.table.count >= (options.players == 3 || options.players == 4 ? 3 : 2) && d.bout > 0 && d.table.contains(where: { $0.d != nil }) && (6...8).contains(d.hands[0].count) && can >= 2 && !d.out.contains(true) && d.deck.count > (options.players > 4 ? -1 : 2) {
                     deal = d; publish(); return
                 }
                 if w.kind == .resolve { d.resolve() } else if let a = d.botAct(1) { d.make(w.p, a) }
