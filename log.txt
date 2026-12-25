@@ -1,0 +1,20 @@
+phone iPhone 17 Pro Max iOS 26.5
+podkidnoy_en_felt 67s 3897302
+podkidnoy_ru_felt 34s 3904714
+perevodnoy_en_suzani 25s 4388418
+perevodnoy_ru_suzani 30s 4392155
+home_en 28s 3251053
+home_ru 34s 3255641
+home_uk_samarkand 23s 3388747
+six_en_samarkand 22s 4165265
+six_ru_samarkand 17s 4122727
+duel_en_wood 20s 3934582
+duel_ru_wood 20s 3925954
+perevodnoy_ar_samarkand 24s 4152539
+stats_ru 13s 364408
+settings_uk 21s 1093760
+rules_en 20s 673676
+premium_ja 26s 508053
+lobby_en 22s 658470
+lobby_ru 15s 659680
+switch_id 13s 3238735
