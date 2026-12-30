@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "look (only reads) or fill"
+        description: "look (only reads), fill, or note (only the reviewer note of the purchase)"
         default: look
 jobs:
   card:

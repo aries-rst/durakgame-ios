@@ -88,5 +88,12 @@ def fill():
     for g in call("GET", f"/v1/apps/{APP}/betaGroups").get("data", []) if ok else []:
         x = g["attributes"]
         if x.get("isInternalGroup") and not x.get("hasAccessToAllBuilds"): call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds", {"data": [ref("builds", ok["id"])]})
+def note():
+    """Only the note for the reviewer on the Premium purchase; nothing is submitted."""
+    for i in call("GET", f"/v1/apps/{APP}/inAppPurchasesV2").get("data", []):
+        call("PATCH", f"/v2/inAppPurchases/{i['id']}", res("inAppPurchases", i["id"], {"reviewNote": NOTE}))
+        x = call("GET", f"/v2/inAppPurchases/{i['id']}/appStoreReviewScreenshot").get("data"); print("review screenshot", x and (x["attributes"]["fileName"], x["attributes"].get("assetDeliveryState")))
+NOTE = "One-time non-consumable purchase. It removes all ads, gives hints without a video and allows creating nearby games over Wi-Fi and Bluetooth; joining a nearby game is free. Where to find it: main screen > \"Durak Premium\". \"Restore purchase\" is on the same screen. No login is needed."
 if FILL: fill()
+if os.environ.get("MODE") == "note": note()
 look(); print("NOT SUBMITTED", "with errors: " + ", ".join(bad) if bad else "OK"); sys.exit(1 if bad else 0)
