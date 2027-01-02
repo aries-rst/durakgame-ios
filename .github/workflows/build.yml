@@ -31,7 +31,8 @@ jobs:
           LATEST=$(ls -d /Applications/Xcode_*.app | grep -vi beta | sort -V | tail -n 1)
           sudo xcode-select -s "$LATEST/Contents/Developer"
           xcodebuild -version
-      - run: brew install xcodegen
+      - run: |
+          curl -fsSL --retry 5 https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xg.zip && unzip -qo /tmp/xg.zip -d /tmp/xg && echo "/tmp/xg/xcodegen/bin" >> $GITHUB_PATH
       - run: xcodegen generate
       - name: Build (unsigned, simulator)
         run: |
@@ -74,7 +75,8 @@ jobs:
           xcodebuild -version
 
       - name: Install XcodeGen
-        run: brew install xcodegen
+        run: |
+          curl -fsSL --retry 5 https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xg.zip && unzip -qo /tmp/xg.zip -d /tmp/xg && echo "/tmp/xg/xcodegen/bin" >> $GITHUB_PATH
 
       - name: Generate Xcode project
         run: xcodegen generate

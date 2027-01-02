@@ -145,13 +145,17 @@ struct PremiumView: View {
                 Label(k("premActive"), systemImage: "checkmark.seal.fill").foregroundStyle(ui.accent)
             } else {
                 Button { Task { await store.purchasePremium() } } label: {
-                    Text(k("premBuy", ["p": store.priceText])).font(.headline).foregroundStyle(ui.onAccent).frame(maxWidth: .infinity).padding(.vertical, 15).background(Capsule().fill(ui.accent))
-                }
+                    ZStack {
+                        Text(k("premBuy", ["p": store.priceText])).opacity(store.isBusy ? 0 : 1)
+                        if store.isBusy { ProgressView().tint(ui.onAccent) }
+                    }.font(.headline).foregroundStyle(ui.onAccent).frame(maxWidth: .infinity).padding(.vertical, 15).background(Capsule().fill(ui.accent))
+                }.disabled(store.isBusy)
                 Button(k("premRestore")) { Task { await store.restorePurchases() } }.font(.footnote)
             }
             if let e = store.purchaseErrorMessage { Text(e).font(.caption).foregroundStyle(ui.danger) }
             LegalLinks(color: ui.muted)
         }
+        .task { await store.loadProducts() }
     }
 }
 

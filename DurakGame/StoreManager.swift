@@ -7,7 +7,7 @@ final class StoreManager: ObservableObject {
 
     @Published var isPremium: Bool = UserDefaults.standard.bool(forKey: "isPremium")
     @Published var products: [Product] = []
-    @Published var isLoadingProducts = false
+    @Published var isBusy = false
     @Published var purchaseErrorMessage: String? = nil
 
     private var updatesTask: Task<Void, Never>? = nil
@@ -27,18 +27,20 @@ final class StoreManager: ObservableObject {
     }
 
     func loadProducts() async {
-        isLoadingProducts = true
-        defer { isLoadingProducts = false }
-        do {
-            products = try await Product.products(for: [Self.premiumProductID])
-        } catch {
-            purchaseErrorMessage = error.localizedDescription
-        }
+        guard products.isEmpty else { return }
+        if let list = try? await Product.products(for: [Self.premiumProductID]), !list.isEmpty { products = list }
     }
 
+    /// One tap is enough: if the price has not been loaded yet, it is loaded
+    /// first and the payment sheet opens right after.
     func purchasePremium() async {
+        guard !isBusy else { return }
+        isBusy = true
+        defer { isBusy = false }
+        purchaseErrorMessage = nil
+        await loadProducts()
         guard let product = products.first(where: { $0.id == Self.premiumProductID }) else {
-            await loadProducts()
+            purchaseErrorMessage = k("premFail")
             return
         }
         do {
@@ -57,6 +59,7 @@ final class StoreManager: ObservableObject {
     }
 
     func restorePurchases() async {
+        purchaseErrorMessage = nil
         do {
             try await AppStore.sync()
         } catch {

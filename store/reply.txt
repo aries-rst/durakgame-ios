@@ -1,0 +1,21 @@
+Hello App Review Team,
+
+Thank you for your message of November 9 (Guideline 4.3). Since then we have rebuilt Durak and selected a new build, {build}. The build you reviewed was 50.
+
+What is new:
+- A new animated card table, drawn in code
+- A new "Master" bot level, calculated inside the app
+- A table for 2 to 6 players, with bots or with up to six phones nearby, without internet or an account
+- The count of who has been the fool, detailed statistics
+- 18 interface languages, 4 tables and 3 card backs
+- New screenshots and store texts
+- In this last build the purchase button loads the price by itself and opens the payment sheet with one tap
+
+Durak is the traditional card game of Uzbekistan and other CIS countries. The app has two rule sets, Throw-in and Transfer. Nobody wins in Durak: the last player with cards is the fool, so the play and the scoring differ from other card games.
+
+Durak has its own rules engine, bots, table and scoring. It is not a variant of our other games and is not made from a template. Two of our other board games, Silk Road Backgammon and Checkers Club, have since been approved.
+
+Please review the new build. We are happy to answer any questions or send a video.
+
+Thank you,
+Rustamjon Suvanqulov

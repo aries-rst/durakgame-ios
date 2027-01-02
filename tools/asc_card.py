@@ -74,7 +74,7 @@ def fill():
             for s in sets:  # old pictures of other sizes would be shown on those phones instead of the new ones
                 if s["attributes"]["screenshotDisplayType"].startswith("APP_" + ("IPHONE" if folder == "phone" else "IPAD")) and s["id"] != st: call("DELETE", f"/v1/appScreenshotSets/{s['id']}"); print("old set removed", s["attributes"]["screenshotDisplayType"])
     d = call("GET", f"/v1/appStoreVersions/{v}/appStoreReviewDetail").get("data")
-    if d: call("PATCH", f"/v1/appStoreReviewDetails/{d['id']}", res("appStoreReviewDetails", d["id"], {"notes": T["notes"]}))
+    if d: call("PATCH", f"/v1/appStoreReviewDetails/{d['id']}", res("appStoreReviewDetails", d["id"], {"notes": T["notes"].replace("{build}", newest())}))
     else: bad.append("no review details")
     ar = call("GET", f"/v1/appInfos/{info}/ageRatingDeclaration").get("data")
     no = {k: False for k, x in ar["attributes"].items() if x is None and re.search("ocation|dating|social", k)}  # only the unanswered new ones
@@ -94,6 +94,25 @@ def note():
         call("PATCH", f"/v2/inAppPurchases/{i['id']}", res("inAppPurchases", i["id"], {"reviewNote": NOTE}))
         x = call("GET", f"/v2/inAppPurchases/{i['id']}/appStoreReviewScreenshot").get("data"); print("review screenshot", x and (x["attributes"]["fileName"], x["attributes"].get("assetDeliveryState")))
 NOTE = "One-time non-consumable purchase. It removes all ads, gives hints without a video and allows creating nearby games over Wi-Fi and Bluetooth; joining a nearby game is free. Where to find it: main screen > \"Durak Premium\". \"Restore purchase\" is on the same screen. No login is needed."
+def newest():
+    bs = call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VER}&sort=-uploadedDate&limit=5").get("data", [])
+    ok = next((b for b in bs if b["attributes"]["processingState"] == "VALID"), None); return ok["attributes"]["version"] if ok else "?"
+def attach():
+    """Puts the newest ready build and the letter to the reviewer into the version, nothing else; nothing is submitted."""
+    want = os.environ.get("BUILD") or ""
+    bs = call("GET", f"/v1/builds?filter[app]={APP}&filter[preReleaseVersion.version]={VER}&sort=-uploadedDate&limit=5").get("data", [])
+    b = next((b for b in bs if b["attributes"]["version"] == want and b["attributes"]["processingState"] == "VALID"), None)
+    if not b: bad.append(f"build {want} is not ready: " + str([(x["attributes"]["version"], x["attributes"]["processingState"]) for x in bs])); return
+    if b["attributes"].get("usesNonExemptEncryption") is None: call("PATCH", f"/v1/builds/{b['id']}", res("builds", b["id"], {"usesNonExemptEncryption": False}))
+    v = next(x["id"] for x in call("GET", f"/v1/apps/{APP}/appStoreVersions?filter[platform]=IOS&limit=5")["data"] if x["attributes"]["appStoreState"] in EDIT)
+    call("PATCH", f"/v1/appStoreVersions/{v}/relationships/build", {"data": ref("builds", b["id"])})
+    d = call("GET", f"/v1/appStoreVersions/{v}/appStoreReviewDetail")["data"]; T = json.load(open("store/card.json", encoding="utf-8"))
+    call("PATCH", f"/v1/appStoreReviewDetails/{d['id']}", res("appStoreReviewDetails", d["id"], {"notes": T["notes"].replace("{build}", want)}))
+    for g in call("GET", f"/v1/apps/{APP}/betaGroups").get("data", []):
+        x = g["attributes"]
+        if x.get("isInternalGroup") and not x.get("hasAccessToAllBuilds"): call("POST", f"/v1/betaGroups/{g['id']}/relationships/builds", {"data": [ref("builds", b["id"])]})
+    print("build", want, "and the letter are in the version")
 if FILL: fill()
+if os.environ.get("MODE") == "attach": attach()
 if os.environ.get("MODE") == "note": note()
 look(); print("NOT SUBMITTED", "with errors: " + ", ".join(bad) if bad else "OK"); sys.exit(1 if bad else 0)
