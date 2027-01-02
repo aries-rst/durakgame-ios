@@ -1,0 +1,33 @@
+phone iPhone 17 Pro Max iOS 26.5
+podkidnoy_en_felt 82s 3905029
+podkidnoy_ru_felt 34s 3894863
+perevodnoy_en_suzani 65s 4397089
+perevodnoy_ru_suzani 63s 4380889
+home_en 23s 3251053
+home_ru 19s 3255377
+home_uk_samarkand 52s 3388814
+six_en_samarkand 79s 4149578
+six_ru_samarkand 40s 4200940
+duel_en_wood 36s 3925716
+duel_ru_wood 39s 3913425
+perevodnoy_ar_samarkand 47s 4133040
+stats_ru 21s 364372
+settings_uk 38s 1107175
+rules_en 15s 673304
+premium_ja 24s 508073
+lobby_en 24s 658537
+lobby_ru 23s 659682
+switch_id 24s 3238735
+ipad iPad Pro 13-inch (M5) (16GB) iOS 26.5
+podkidnoy_en_felt 60s 5964186
+podkidnoy_ru_felt 69s 5974523
+perevodnoy_en_suzani 31s 6956399
+perevodnoy_ru_suzani 22s 6962837
+home_en 37s 5519839
+home_ru 33s 5525608
+six_en_samarkand 30s 6469742
+six_ru_samarkand 59s 6456869
+small iPhone SE (3rd generation) iOS 26.5
+home_de 76s 958398
+six_ru 68s 1155944
+podkidnoy_uz 58s 1166968
